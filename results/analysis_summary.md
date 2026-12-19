@@ -21,7 +21,7 @@ This analysis compares four ProteinMPNN-designed GB1 sequences with the 56-resid
 | Candidate 3 | 21 | 62.50 | 0.45 | 95.81 |
 | Candidate 4 | 28 | 50.00 | 0.49 | 93.90 |
 
-The RMSD values are the values produced by the analysis notebook; the comparison procedure (atom selection, alignment and treatment of termini) should be documented in the final notebook before these values are interpreted quantitatively.
+The RMSD values were calculated by superimposing the predicted and reference C-alpha atoms using Biopython's Superimposer. The analysis selects standard amino-acid C-alpha atoms in chain order and checks that the two structures contain the same number of such atoms. The notebook should retain this explicit procedure when published.
 
 ## Interpretation
 
@@ -32,7 +32,7 @@ The RMSD values are the values produced by the analysis notebook; the comparison
 
 ## Mutation distribution and solvent accessibility
 
-Across the four candidates, mutations occur at 33 distinct sequence positions. The mutation-frequency table is provided in [mutation_frequency.csv](mutation_frequency.csv). Several positions are mutated in all four candidates, including positions 1, 4, 6, 7, 15, 19, 21, 22 and 25. Other positions are mutated in fewer candidates.
+Across the four candidates, mutations occur at 33 distinct sequence positions. The mutation-frequency table is provided in [mutation_frequency.csv](mutation_frequency.csv). Sixteen positions are mutated in all four candidates: 1, 4, 6, 7, 15, 19, 21, 22, 25, 29, 32, 35, 36, 40, 42 and 47. Other positions are mutated in fewer candidates.
 
 The candidate-level summary classifies substitutions by the RSA of the corresponding native residue:
 
