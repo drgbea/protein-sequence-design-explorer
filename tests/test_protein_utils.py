@@ -35,10 +35,10 @@ class TestSequenceComparison(unittest.TestCase):
         self.assertEqual(result["Mutation list"], "E4F")
 
     def test_insertion_is_reported_separately(self):
-        result = self.compare_one("ACDE", "ACXDE")
+        result = self.compare_one("ACDE", "ACDGE")
         self.assertEqual(result["Insertions"], 1)
         self.assertEqual(result["Mutations"], 0)
-        self.assertIn("X", result["Insertion details"])
+        self.assertIn("G", result["Insertion details"])
 
     def test_deletion_is_reported_separately(self):
         result = self.compare_one("ACDE", "ACE")
@@ -49,6 +49,11 @@ class TestSequenceComparison(unittest.TestCase):
     def test_different_length_sequences_are_aligned(self):
         result = self.compare_one("ACDE", "ACDFE")
         self.assertIsNotNone(result["Identity (%)"])
+
+    def test_empty_sequence_is_reported_without_crashing(self):
+        result = self.compare_one("ACDE", "")
+        self.assertIsNone(result["Identity (%)"])
+        self.assertIn("Empty sequence", result["Status"])
 
 
 if __name__ == "__main__":
