@@ -3,6 +3,7 @@
 from io import StringIO
 
 import pandas as pd
+from Bio import Align
 from Bio import SeqIO
 from Bio.PDB import PDBParser
 from Bio.SeqUtils import seq1
@@ -43,43 +44,80 @@ def parse_fasta_text(fasta_text: str) -> list[dict]:
 
 
 def compare_sequences(reference: str, records: list[dict]) -> pd.DataFrame:
-    """Compare equal-length sequences positionally; flag unequal lengths for alignment."""
+    """Globally align each candidate and report substitutions and indels separately."""
+    aligner = Align.PairwiseAligner()
+    aligner.mode = "global"
+    aligner.match_score = 2
+    aligner.mismatch_score = -1
+    aligner.open_gap_score = -5
+    aligner.extend_gap_score = -0.5
+
     rows = []
     for record in records:
         sequence = record["sequence"]
-        if len(sequence) != len(reference):
-            rows.append(
-                {
-                    "Candidate": record["candidate"],
-                    "Length": len(sequence),
-                    "Mutations": None,
-                    "Identity (%)": None,
-                    "Status": "Different length: alignment required",
-                    "Mutation list": "",
-                }
-            )
-            continue
-
-        differences = [
-            f"{ref_aa}{position}{alt_aa}"
-            for position, (ref_aa, alt_aa) in enumerate(
-                zip(reference, sequence), start=1
-            )
-            if ref_aa != alt_aa
-        ]
-        identity = 100 * (len(reference) - len(differences)) / len(reference)
-        rows.append(
-            {
+        if not sequence or not reference:
+            rows.append({
                 "Candidate": record["candidate"],
                 "Length": len(sequence),
-                "Mutations": len(differences),
-                "Identity (%)": round(identity, 2),
-                "Status": (
-                    "Invalid amino-acid symbols"
-                    if record["invalid"]
-                    else "Valid"
-                ),
-                "Mutation list": ", ".join(differences),
-            }
-        )
+                "Mutations": None,
+                "Insertions": None,
+                "Deletions": None,
+                "Identity (%)": None,
+                "Status": "Empty sequence: cannot align",
+                "Mutation list": "",
+            })
+            continue
+
+        alignment = aligner.align(reference, sequence)[0]
+        coordinates = alignment.coordinates
+        substitutions = []
+        insertions = []
+        deletions = []
+        identical = 0
+        aligned_columns = 0
+
+        for idx in range(coordinates.shape[1] - 1):
+            ref_start, ref_end = coordinates[0, idx], coordinates[0, idx + 1]
+            seq_start, seq_end = coordinates[1, idx], coordinates[1, idx + 1]
+            ref_len = ref_end - ref_start
+            seq_len = seq_end - seq_start
+
+            if ref_len and seq_len:
+                span = min(ref_len, seq_len)
+                for offset in range(span):
+                    ref_aa = reference[ref_start + offset]
+                    alt_aa = sequence[seq_start + offset]
+                    aligned_columns += 1
+                    if ref_aa == alt_aa:
+                        identical += 1
+                    else:
+                        substitutions.append(
+                            f"{ref_aa}{ref_start + offset + 1}{alt_aa}"
+                        )
+            elif seq_len:
+                insertions.append(
+                    f"{seq_start + 1}-{seq_end}:{sequence[seq_start:seq_end]}"
+                )
+                aligned_columns += seq_len
+            elif ref_len:
+                deletions.append(
+                    f"{ref_start + 1}-{ref_end}:{reference[ref_start:ref_end]}"
+                )
+                aligned_columns += ref_len
+
+        identity = 100 * identical / aligned_columns if aligned_columns else 0.0
+        invalid = record["invalid"]
+        status = "Invalid amino-acid symbols" if invalid else "Aligned"
+        rows.append({
+            "Candidate": record["candidate"],
+            "Length": len(sequence),
+            "Mutations": len(substitutions),
+            "Insertions": len(insertions),
+            "Deletions": len(deletions),
+            "Identity (%)": round(identity, 2),
+            "Status": status,
+            "Mutation list": ", ".join(substitutions),
+            "Insertion details": "; ".join(insertions),
+            "Deletion details": "; ".join(deletions),
+        })
     return pd.DataFrame(rows)
