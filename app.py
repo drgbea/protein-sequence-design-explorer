@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import base64
+import json
+
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -42,7 +45,9 @@ st.download_button("Download reference sequence (FASTA)", data=f">reference_chai
 
 with st.expander("Interactive 3D structure viewer", expanded=True):
     st.caption("Requires an internet connection to load the 3Dmol.js viewer.")
-    safe_pdb = pdb_text.replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${")
+    # Base64 keeps untrusted uploaded PDB text out of the inline JavaScript source.
+    pdb_b64 = base64.b64encode(pdb_text.encode("utf-8")).decode("ascii")
+    chain_id_js = json.dumps(chain_id)
     html = f"""
     <div id="protein-viewer" style="width:100%;height:480px;position:relative;"></div>
     <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
@@ -50,10 +55,12 @@ with st.expander("Interactive 3D structure viewer", expanded=True):
     const element = document.getElementById('protein-viewer');
     if (window.$3Dmol) {{
       const viewer = $3Dmol.createViewer(element, {{backgroundColor: 'white'}});
-      const pdbData = `{safe_pdb}`;
+      const binaryPdb = Uint8Array.from(atob("{pdb_b64}"), c => c.charCodeAt(0));
+      const pdbData = new TextDecoder().decode(binaryPdb);
+      const selectedChain = {chain_id_js};
       viewer.addModel(pdbData, 'pdb');
-      viewer.setStyle({{chain: '{chain_id}'}}, {{cartoon: {{color: 'spectrum'}}}});
-      viewer.zoomTo({{chain: '{chain_id}'}}); viewer.render();
+      viewer.setStyle({{chain: selectedChain}}, {{cartoon: {{color: 'spectrum'}}}});
+      viewer.zoomTo({{chain: selectedChain}}); viewer.render();
       window.addEventListener('resize', () => viewer.resize());
     }} else {{ element.innerHTML = 'The 3D viewer could not be loaded. Check your internet connection.'; }}
     </script>
