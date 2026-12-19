@@ -1,13 +1,10 @@
 from __future__ import annotations
 
 from io import StringIO
-from pathlib import Path
 
-import pandas as pd
 import streamlit as st
-from Bio.PDB import PDBParser
-from Bio.SeqUtils import seq1
-from Bio import SeqIO
+
+from src.protein_utils import compare_sequences, parse_fasta_text, parse_pdb_text
 
 st.set_page_config(page_title="Protein Sequence Design Explorer", page_icon="🧬", layout="wide")
 
@@ -18,62 +15,6 @@ st.info(
     "ProteinMPNN design and ColabFold prediction are not launched by this interface yet; "
     "they require a separately configured compute backend."
 )
-
-AA = set("ACDEFGHIKLMNPQRSTVWY")
-
-def parse_pdb(pdb_text: str):
-    parser = PDBParser(QUIET=True)
-    structure = parser.get_structure("uploaded", StringIO(pdb_text))
-    model = next(structure.get_models())
-    chains = {}
-    for chain in model:
-        residues = [r for r in chain if r.id[0] == " " and "CA" in r]
-        if residues:
-            sequence = "".join(seq1(r.resname, custom_map={"UNK": "X"}) for r in residues)
-            chains[chain.id] = {
-                "sequence": sequence,
-                "residues": residues,
-                "length": len(residues),
-                "ca_complete": all("CA" in r for r in residues),
-            }
-    return chains
-
-def parse_fasta(fasta_text: str):
-    records = []
-    for record in SeqIO.parse(StringIO(fasta_text), "fasta"):
-        seq = str(record.seq).upper().replace("*", "")
-        invalid = sorted(set(seq) - AA)
-        records.append({"candidate": record.id, "sequence": seq, "invalid": invalid})
-    return records
-
-def compare_sequences(reference: str, records: list[dict]):
-    rows = []
-    for record in records:
-        seq = record["sequence"]
-        if len(seq) != len(reference):
-            rows.append({
-                "Candidate": record["candidate"],
-                "Length": len(seq),
-                "Mutations": None,
-                "Identity (%)": None,
-                "Status": "Different length: alignment required",
-            })
-            continue
-        differences = [
-            f"{ref_aa}{i}{alt_aa}"
-            for i, (ref_aa, alt_aa) in enumerate(zip(reference, seq), start=1)
-            if ref_aa != alt_aa
-        ]
-        identity = 100 * (len(reference) - len(differences)) / len(reference)
-        rows.append({
-            "Candidate": record["candidate"],
-            "Length": len(seq),
-            "Mutations": len(differences),
-            "Identity (%)": round(identity, 2),
-            "Status": "Valid" if not record["invalid"] else "Invalid amino-acid symbols",
-            "Mutation list": ", ".join(differences),
-        })
-    return pd.DataFrame(rows)
 
 with st.sidebar:
     st.header("1. Reference structure")
@@ -96,7 +37,7 @@ if not pdb_file:
 
 try:
     pdb_text = pdb_file.getvalue().decode("utf-8", errors="replace")
-    chains = parse_pdb(pdb_text)
+    chains = parse_pdb_text(pdb_text)
 except Exception as exc:
     st.error(f"Could not read this PDB file: {exc}")
     st.stop()
@@ -123,10 +64,14 @@ st.download_button(
 )
 
 st.header("3. Compare designed sequences")
-fasta_file = st.file_uploader("Optional: upload candidate sequences (FASTA)", type=["fasta", "fa", "faa"])
+fasta_file = st.file_uploader(
+    "Optional: upload candidate sequences (FASTA)", type=["fasta", "fa", "faa"]
+)
 if fasta_file:
     try:
-        candidates = parse_fasta(fasta_file.getvalue().decode("utf-8", errors="replace"))
+        candidates = parse_fasta_text(
+            fasta_file.getvalue().decode("utf-8", errors="replace")
+        )
         if not candidates:
             st.warning("No FASTA records were found.")
         else:
