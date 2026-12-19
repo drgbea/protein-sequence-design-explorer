@@ -16,7 +16,7 @@ position,number_of_candidates,native_aa,sasa_A2,rsa,rsa_percent,region
 25,4,T,39.221075,0.228030,22.802951,Partially exposed
 27,3,E,45.818294,0.205463,20.546320,Partially exposed
 28,1,K,111.696650,0.473291,47.329089,Exposed
-29,2,V,50.711438,0.291445,29.144504,Partially exposed
+29,4,V,50.711438,0.291445,29.144504,Partially exposed
 31,3,K,67.751430,0.287082,28.708233,Partially exposed
 32,4,Q,97.980337,0.435468,43.546817,Exposed
 34,2,A,1.207628,0.009361,0.936146,Buried
@@ -28,7 +28,7 @@ position,number_of_candidates,native_aa,sasa_A2,rsa,rsa_percent,region
 42,4,E,133.674598,0.599438,59.943766,Exposed
 44,2,T,74.446547,0.432829,43.282876,Exposed
 45,2,Y,63.266373,0.240557,24.055655,Partially exposed
-47,2,D,79.331008,0.411041,41.104149,Exposed
+47,4,D,79.331008,0.411041,41.104149,Exposed
 48,2,A,82.592238,0.640250,64.024991,Exposed
 54,2,V,0.603814,0.003470,0.347020,Buried
 55,1,T,35.275662,0.205091,20.509106,Partially exposed
