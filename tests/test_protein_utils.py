@@ -15,24 +15,40 @@ class TestFastaParsing(unittest.TestCase):
 
 
 class TestSequenceComparison(unittest.TestCase):
+    def compare_one(self, reference, sequence):
+        records = [{
+            "candidate": "test",
+            "sequence": sequence,
+            "invalid": sorted(set(sequence) - set("ACDEFGHIKLMNPQRSTVWY")),
+        }]
+        return compare_sequences(reference, records).iloc[0]
+
     def test_identical_sequence(self):
-        records = [{"candidate": "same", "sequence": "ACDE", "invalid": []}]
-        result = compare_sequences("ACDE", records).iloc[0]
+        result = self.compare_one("ACDE", "ACDE")
         self.assertEqual(result["Mutations"], 0)
         self.assertEqual(result["Identity (%)"], 100.0)
 
     def test_single_substitution(self):
-        records = [{"candidate": "mutant", "sequence": "ACDF", "invalid": []}]
-        result = compare_sequences("ACDE", records).iloc[0]
+        result = self.compare_one("ACDE", "ACDF")
         self.assertEqual(result["Mutations"], 1)
         self.assertEqual(result["Identity (%)"], 75.0)
         self.assertEqual(result["Mutation list"], "E4F")
 
-    def test_different_length_is_not_compared_positionally(self):
-        records = [{"candidate": "indel", "sequence": "ACD", "invalid": []}]
-        result = compare_sequences("ACDE", records).iloc[0]
-        self.assertIsNone(result["Mutations"])
-        self.assertIn("alignment required", result["Status"])
+    def test_insertion_is_reported_separately(self):
+        result = self.compare_one("ACDE", "ACXDE")
+        self.assertEqual(result["Insertions"], 1)
+        self.assertEqual(result["Mutations"], 0)
+        self.assertIn("X", result["Insertion details"])
+
+    def test_deletion_is_reported_separately(self):
+        result = self.compare_one("ACDE", "ACE")
+        self.assertEqual(result["Deletions"], 1)
+        self.assertEqual(result["Mutations"], 0)
+        self.assertIn("D", result["Deletion details"])
+
+    def test_different_length_sequences_are_aligned(self):
+        result = self.compare_one("ACDE", "ACDFE")
+        self.assertIsNotNone(result["Identity (%)"])
 
 
 if __name__ == "__main__":
