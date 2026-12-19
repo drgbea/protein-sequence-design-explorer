@@ -6,7 +6,7 @@ An introductory, reproducible computational protein-design project exploring **s
 
 Can a structure-conditioned inverse-folding model propose alternative amino-acid sequences compatible with a known protein backbone?
 
-We use the experimentally determined GB1 domain from Protein G (PDB: [1PGA](https://www.rcsb.org/structure/1PGA)) as a reference system. ProteinMPNN generated four candidate sequences from chain A. The candidates were subsequently assessed with ColabFold and compared with the reference sequence and structure.
+We use the experimentally determined GB1 domain from Protein G (PDB: [1PGA](https://www.rcsb.org/structure/1PGA)) as a reference system. ProteinMPNN generated four candidate sequences from chain A. The exact four-sequence FASTA used as input to ColabFold has now been checked against the uploaded source file and committed under `data/`. The candidates were subsequently assessed with ColabFold and compared with the reference sequence and structure.
 
 ## Results at a glance
 
@@ -69,4 +69,4 @@ See [references/bibliography.md](references/bibliography.md).
 
 ## Project status
 
-**Computational workflow and first analysis completed; reproducibility packaging and final notebook upload remain in progress.**
+**Computational workflow and first analysis completed.** The ColabFold notebook has been reviewed and corrected locally; the original ProteinMPNN generation notebook and raw ProteinMPNN output FASTA are still needed to archive the complete design stage.
