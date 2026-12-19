@@ -1,0 +1,5 @@
+candidate,mutations,sequence_identity_percent,ca_rmsd_angstrom,mean_plddt,buried_mutations,partially_exposed_mutations,exposed_mutations,mean_hydrophobicity_change
+Candidate_1,21,62.50,0.47,96.59,2,7,12,1.50
+Candidate_2,27,51.79,0.50,92.72,4,11,12,0.04
+Candidate_3,21,62.50,0.45,95.81,2,9,10,0.85
+Candidate_4,28,50.00,0.49,93.90,4,11,13,-0.45
