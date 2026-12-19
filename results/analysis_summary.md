@@ -28,7 +28,7 @@ The RMSD values were calculated by superimposing the predicted and reference C-a
 - All four predicted models have high mean pLDDT values (92.72–96.59), indicating high local confidence according to AlphaFold's prediction metric.
 - The reported C-alpha RMSD values are low (0.45–0.50 Å), suggesting that the predicted structures are close to the reference under the alignment procedure used.
 - Candidate 1 and Candidate 3 retain the highest sequence identity (62.50%; 21 substitutions each). Candidate 4 has the most substitutions (28) and the lowest sequence identity (50.00%).
-- The four candidates are not independent experimental variants: they are computational proposals generated from the same reference backbone and assessed in silico.
+- The four candidates were selected from 40 ProteinMPNN designs: at each of two sampling temperatures (0.1 and 0.2), one sequence with the lowest model score and one with the lowest sequence identity to native GB1 were retained. Thus the shortlist deliberately includes both model-score-oriented and sequence-divergent examples. The four candidates are not independent experimental variants: they are computational proposals generated from the same reference backbone and assessed in silico.
 
 ## Mutation distribution and solvent accessibility
 
