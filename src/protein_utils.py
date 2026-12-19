@@ -35,7 +35,11 @@ def parse_fasta_text(fasta_text: str) -> list[dict]:
     """Parse FASTA records and report non-standard amino-acid symbols."""
     records = []
     for record in SeqIO.parse(StringIO(fasta_text), "fasta"):
-        sequence = str(record.seq).upper().replace("*", "")
+        sequence = str(record.seq).upper()
+        # A terminal stop codon marker is conventional in translated FASTA;
+        # internal stop symbols are retained and flagged as invalid.
+        if sequence.endswith("*"):
+            sequence = sequence[:-1]
         invalid = sorted(set(sequence) - STANDARD_AA)
         records.append(
             {"candidate": record.id, "sequence": sequence, "invalid": invalid}
