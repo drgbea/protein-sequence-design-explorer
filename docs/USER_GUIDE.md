@@ -13,11 +13,26 @@ The Streamlit prototype supports users without programming experience in:
 
 The interactive viewer loads 3Dmol.js from its public CDN and therefore needs an internet connection.
 
+## Sequence comparison details
+
+Global alignment is performed with Biopython `PairwiseAligner` using these fixed parameters:
+
+| Parameter | Value |
+|---|---:|
+| Match score | +2 |
+| Mismatch score | -1 |
+| Gap opening score | -5 |
+| Gap extension score | -0.5 |
+
+Sequence identity is the number of identical aligned residues divided by the total number of alignment columns. Gap columns are included in the denominator. Insertions and deletions are reported separately from substitutions.
+
+FASTA sequences are converted to uppercase. A single terminal `*` stop marker is removed; internal stop symbols and other non-standard amino-acid symbols are retained and flagged. Review flagged sequences before interpreting their alignment.
+
+For difficult evolutionary comparisons, repeated domains or ambiguous alignments, inspect the alignment itself before interpreting residue-level mutation positions. The current interface reports the best-scoring global alignment and does not provide an alignment editor.
+
 ## Important limitations
 
 The interface does not yet execute ProteinMPNN or ColabFold. It does not calculate structural RMSD, pLDDT, folding stability, binding affinity or biological function. It is not yet a complete automated protein-design service.
-
-The sequence alignment uses global pairwise alignment with fixed scoring parameters. For difficult evolutionary comparisons or repeated domains, the alignment should be reviewed. Identity is calculated over alignment columns, including gap columns.
 
 The PDB parser reads the first model and extracts standard amino-acid residues containing C-alpha atoms. It does not yet support mmCIF input or validation of missing backbone atoms beyond the C-alpha check.
 
