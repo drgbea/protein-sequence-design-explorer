@@ -13,6 +13,13 @@ class TestFastaParsing(unittest.TestCase):
         records = parse_fasta_text(">candidate\nACDX\n")
         self.assertEqual(records[0]["invalid"], ["X"])
 
+    def test_removes_only_terminal_stop_marker(self):
+        records = parse_fasta_text(">terminal\nACDE*\n>internal\nAC*DE\n")
+        self.assertEqual(records[0]["sequence"], "ACDE")
+        self.assertEqual(records[0]["invalid"], [])
+        self.assertEqual(records[1]["sequence"], "AC*DE")
+        self.assertEqual(records[1]["invalid"], ["*"])
+
 
 class TestSequenceComparison(unittest.TestCase):
     def compare_one(self, reference, sequence):
