@@ -77,8 +77,13 @@ with case_tab:
             st.subheader("Candidate comparison")
             st.dataframe(display, use_container_width=True, hide_index=True)
 
-            chart_data = display.set_index("Candidate")[["Sequence identity (%)", "Mean pLDDT"]]
-            st.bar_chart(chart_data, use_container_width=True)
+            chart_left, chart_right = st.columns(2)
+            with chart_left:
+                st.caption("Sequence identity (%)")
+                st.bar_chart(display.set_index("Candidate")["Sequence identity (%)"])
+            with chart_right:
+                st.caption("Mean pLDDT (prediction confidence)")
+                st.bar_chart(display.set_index("Candidate")["Mean pLDDT"])
 
             selected = st.selectbox("Inspect candidate", [r["candidate"] for r in candidates])
             candidate = next(r for r in candidates if r["candidate"] == selected)
