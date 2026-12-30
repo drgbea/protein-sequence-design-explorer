@@ -66,9 +66,13 @@ Open the local address printed by Streamlit, usually http://localhost:8501.
 - `docs/`: user guide, scientific audit and compute-backend design notes.
 - `references/`: bibliography.
 
-## Testing and environment
+## Testing, dependency security and environment
 
-GitHub Actions runs Python syntax checks, unit tests and a dependency vulnerability audit on pushes and pull requests to `main`. Dependency ranges are listed in `requirements.txt`; a fully resolved lockfile is not yet included, so exact environment reproduction is not guaranteed.
+GitHub Actions runs Python syntax checks, unit tests and a dependency vulnerability audit on pushes and pull requests to `main`.
+
+Pillow is temporarily installed from the immutable upstream commit `f1d7ae17507a9131ee5f7599dd045a6ef4d40e08`, which contains the merged fix for CVE-2026-137940. The upstream commit identifies itself as `13.1.0.dev0`; until a stable fixed release is published, `pip-audit` still classifies that development version as affected. CI therefore suppresses only this single advisory and includes a regression test for the exact ImageMath integer-overflow case. This exception must be removed when a stable fixed Pillow release is available. See [dependency security notes](docs/dependency_security.md).
+
+Dependency ranges are listed in `requirements.txt`; a fully resolved lockfile is not yet included, so exact environment reproduction is not guaranteed.
 
 Run tests locally:
 
