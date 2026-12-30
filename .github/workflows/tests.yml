@@ -30,4 +30,7 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Audit dependencies
-        run: pip-audit -r requirements.txt
+        # The pinned Pillow commit contains the upstream fix; pip-audit still
+        # flags its 13.1.0.dev0 metadata as affected until a stable release.
+        # Keep this exception limited to this CVE and test the fix directly.
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
