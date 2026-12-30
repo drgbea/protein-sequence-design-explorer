@@ -1,6 +1,6 @@
 # Protein Sequence Design Explorer
 
-A compact, reproducible computational protein-design case study with a Streamlit interface for exploring results and comparing protein sequences.
+A compact, documented computational protein-design case study with a Streamlit interface for exploring results and comparing protein sequences.
 
 ## Scientific case study: GB1
 
@@ -66,9 +66,9 @@ Open the local address printed by Streamlit, usually http://localhost:8501.
 - `docs/`: user guide, scientific audit and compute-backend design notes.
 - `references/`: bibliography.
 
-## Reproducibility and tests
+## Testing and environment
 
-GitHub Actions runs Python syntax checks and unit tests on pushes and pull requests to `main`. Dependency requirements are listed in `requirements.txt`.
+GitHub Actions runs Python syntax checks, unit tests and a dependency vulnerability audit on pushes and pull requests to `main`. Dependency ranges are listed in `requirements.txt`; a fully resolved lockfile is not yet included, so exact environment reproduction is not guaranteed.
 
 Run tests locally:
 
