@@ -22,7 +22,7 @@ st.set_page_config(
     layout="wide",
 )
 st.title("Protein Sequence Design Explorer")
-st.caption("A reproducible GB1 protein-design case study and a workspace for sequence/structure inspection.")
+st.caption("A documented GB1 protein-design case study and a workspace for sequence/structure inspection.")
 
 case_tab, explore_tab = st.tabs(["GB1 design case study", "Explore your own structure"])
 
