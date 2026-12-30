@@ -1,21 +1,33 @@
 # User guide — Protein Sequence Design Explorer
 
-## Current application scope
+## Overview
 
-The Streamlit prototype supports users without programming experience in:
-1. Uploading a PDB structure and selecting a protein chain from its first model.
-2. Viewing the selected chain as an interactive 3D cartoon.
-3. Extracting and downloading its sequence in FASTA format.
-4. Uploading candidate sequences in FASTA format.
-5. Comparing candidates to the reference using global pairwise alignment.
-6. Reporting substitutions, insertions and deletions separately.
-7. Viewing sequence identity and exporting the table as CSV.
+The application contains two sections:
 
-The interactive viewer loads 3Dmol.js from its public CDN and therefore needs an internet connection.
+1. **GB1 design case study:** review the four ProteinMPNN-designed candidates and the available ColabFold prediction-confidence metrics.
+2. **Explore your own structure:** upload a PDB file, inspect a protein chain, extract its sequence and compare candidate FASTA sequences.
+
+## GB1 case study
+
+The example uses the 56-residue GB1 domain from Protein G (PDB 1PGA, chain A). The project records 40 ProteinMPNN designs and four selected candidates. The application displays substitutions, sequence identity, mean pLDDT and mutation distribution by native-state solvent accessibility.
+
+The historical native-reference C-alpha RMSD values are not displayed as a ranking metric because they have not been independently revalidated from raw structures available in this repository.
+
+## Explore your own structure
+
+1. Upload a PDB or ENT file (maximum 10 MB).
+2. Select a protein chain.
+3. Inspect the extracted amino-acid sequence and download it as FASTA.
+4. Open the interactive 3D viewer. An internet connection is required because 3Dmol.js is loaded from its public CDN.
+5. Optionally upload candidate sequences in FASTA format (maximum 2 MB).
+6. Review sequence identity, substitutions, insertions and deletions.
+7. Download the comparison table as CSV.
+
+The FASTA comparison accepts up to 500 records and 5,000 amino acids per sequence.
 
 ## Sequence comparison details
 
-Global alignment is performed with Biopython `PairwiseAligner` using these fixed parameters:
+Global alignment uses Biopython `PairwiseAligner` with these fixed parameters:
 
 | Parameter | Value |
 |---|---:|
@@ -28,13 +40,7 @@ Sequence identity is the number of identical aligned residues divided by the tot
 
 FASTA sequences are converted to uppercase. A single terminal `*` stop marker is removed; internal stop symbols and other non-standard amino-acid symbols are retained and flagged. Review flagged sequences before interpreting their alignment.
 
-For difficult evolutionary comparisons, repeated domains or ambiguous alignments, inspect the alignment itself before interpreting residue-level mutation positions. The current interface reports the best-scoring global alignment and does not provide an alignment editor.
-
-## Important limitations
-
-The interface does not yet execute ProteinMPNN or ColabFold. It does not calculate structural RMSD, pLDDT, folding stability, binding affinity or biological function. It is not yet a complete automated protein-design service.
-
-The PDB parser reads the first model and extracts standard amino-acid residues containing C-alpha atoms. It does not yet support mmCIF input or validation of missing backbone atoms beyond the C-alpha check.
+For difficult evolutionary comparisons, repeated domains or ambiguous alignments, inspect the alignment before interpreting residue-level mutation positions. The current interface reports the best-scoring global alignment and does not provide an alignment editor.
 
 ## Run locally
 
@@ -45,17 +51,20 @@ git clone https://github.com/drgbea/protein-sequence-design-explorer.git
 cd protein-sequence-design-explorer
 python -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
 Open the local address printed by Streamlit, usually http://localhost:8501.
 
-## Inputs
+## Scientific limitations
 
-- Structure: PDB or ENT file containing at least one protein chain with C-alpha atoms.
-- Candidate sequences: FASTA file with one or more protein sequences.
+- The interface displays completed GB1 results but does not execute ProteinMPNN or ColabFold.
+- It does not calculate folding stability, binding affinity or biological function.
+- pLDDT is a prediction-confidence metric, not an experimental measurement.
+- Sequence identity and mutation counts describe sequence differences; they are not measures of protein stability or function.
+- Similarity of a predicted structure to the reference does not prove that the designed protein folds or functions experimentally.
+- The PDB parser reads the first model and extracts standard amino-acid residues containing C-alpha atoms. mmCIF input is not supported.
+- Experimental validation has not been performed.
 
-## Interpretation
-
-Sequence identity and mutation counts describe sequence differences; they are not measures of protein stability or function. Similarity of a predicted structure to the reference does not prove that the designed protein folds or functions experimentally.
